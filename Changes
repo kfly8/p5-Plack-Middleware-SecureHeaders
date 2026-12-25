@@ -2,6 +2,8 @@ Revision history for Perl extension Plack-Middleware-SecureHeaders
 
 {{$NEXT}}
 
+    - Require Perl 5.24, use version numbers like v1.2.3, and publish releases via GitHub Actions.
+
 0.01 2022-05-06T11:28:38Z
 
     - original version

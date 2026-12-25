@@ -1,9 +1,10 @@
 package Plack::Middleware::SecureHeaders;
+use v5.24;
 use strict;
 use warnings;
 use parent qw( Plack::Middleware );
 
-our $VERSION = "0.01";
+our $VERSION = "v0.10.0";
 
 use HTTP::SecureHeaders;
 use Plack::Util::Accessor qw(
