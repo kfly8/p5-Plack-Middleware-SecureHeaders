@@ -3,6 +3,8 @@ use v5.24;
 use strict;
 use warnings;
 use parent qw( Plack::Middleware );
+use List::Util qw( pairgrep );
+use Plack::Util;
 
 our $VERSION = "v0.10.0";
 
@@ -21,24 +23,43 @@ sub prepare_app {
 sub call {
     my($self, $env) = @_;
 
-    my $res = $self->app->($env);
+    # response_cb also handles delayed and streaming responses
+    return $self->response_cb($self->app->($env), sub {
+        $self->_secure($env, shift);
+        return; # the body is left as it is
+    });
+}
+
+sub _secure {
+    my($self, $env, $res) = @_;
     my $headers = Plack::Util::headers($res->[1]);
+    my $content_type = $headers->get('Content-Type');
 
-    unless ($headers->exists('Content-Type')) {
-        die sprintf('Required Content-Type header. %s %s', $env->{REQUEST_METHOD}, $env->{PATH_INFO});
+    if (!defined $content_type) {
+        # A status such as 204 or 304 has no body, so it needs no type
+        die sprintf('Required Content-Type header. %s %s', $env->{REQUEST_METHOD}, $env->{PATH_INFO})
+            unless Plack::Util::status_with_no_entity_body($res->[0]);
     }
-
     # NOTE: the charset attribute is necessary to prevent XSS in HTML pages
     # https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html#content-type
-    if ($headers->get('Content-Type') =~ qr!^text/html!i) {
-        unless ($headers->get('Content-Type') =~ qr!charset=\w+!) {
-            die sprintf('Required charset for text/html. %s %s', $env->{REQUEST_METHOD}, $env->{PATH_INFO})
-        }
+    elsif ($content_type =~ qr!^text/html!i && !_has_charset($content_type)) {
+        die sprintf('Required charset for text/html. %s %s', $env->{REQUEST_METHOD}, $env->{PATH_INFO})
     }
 
     $self->secure_headers->apply($headers);
 
-    return $res;
+    # An app sets undef not to have a header. PSGI does not allow an undefined value
+    @{ $res->[1] } = pairgrep { defined $b } @{ $res->[1] };
+}
+
+sub _has_charset {
+    my($content_type) = @_;
+
+    # One parameter at a time: a quoted value may contain ";" and "="
+    while ($content_type =~ /;\s*([^\s=;"]+)\s*=\s*("(?:[^"\\]|\\.)*"|[^\s;"]*)/g) {
+        return 1 if lc $1 eq 'charset' && $2 ne '' && $2 ne '""';
+    }
+    return 0;
 }
 
 1;
