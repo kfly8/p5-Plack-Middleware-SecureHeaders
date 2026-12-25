@@ -4,13 +4,13 @@
       "kfly8 <kfly@cpan.org>"
    ],
    "dynamic_config" : 0,
-   "generated_by" : "Minilla/v3.1.17, CPAN::Meta::Converter version 2.150010",
+   "generated_by" : "Minilla/v3.3.2",
    "license" : [
       "perl_5"
    ],
    "meta-spec" : {
       "url" : "http://search.cpan.org/perldoc?CPAN::Meta::Spec",
-      "version" : 2
+      "version" : "2"
    },
    "name" : "Plack-Middleware-SecureHeaders",
    "no_index" : {
@@ -43,12 +43,11 @@
       "runtime" : {
          "requires" : {
             "HTTP::SecureHeaders" : "0",
-            "perl" : "5.008001"
+            "perl" : "v5.24.0"
          }
       },
       "test" : {
          "requires" : {
-            "Module::Build::Tiny" : "0.035",
             "Plack::Test" : "0",
             "Test::More" : "0.98"
          }
@@ -66,8 +65,8 @@
          "web" : "https://github.com/kfly8/p5-Plack-Middleware-SecureHeaders"
       }
    },
-   "version" : "0.01",
+   "version" : "v0.10.0",
    "x_authority" : "cpan:KFLY",
-   "x_serialization_backend" : "JSON::PP version 4.06",
+   "x_serialization_backend" : "JSON::PP version 4.16",
    "x_static_install" : 1
 }
