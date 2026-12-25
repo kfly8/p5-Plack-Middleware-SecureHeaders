@@ -1,6 +1,8 @@
 Revision history for Perl extension Plack-Middleware-SecureHeaders
 
 {{$NEXT}}
+
+v0.11.0 2026-12-25T14:34:56Z
     - Support delayed and streaming responses.
     - Do not require a Content-Type for a status without a body, such as 204 and 304.
     - Read the parameters of text/html: accept "Charset" and a quoted value, and do not
