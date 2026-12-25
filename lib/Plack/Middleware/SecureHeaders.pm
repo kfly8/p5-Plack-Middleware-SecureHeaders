@@ -55,9 +55,11 @@ sub _secure {
 sub _has_charset {
     my($content_type) = @_;
 
-    # One parameter at a time: a quoted value may contain ";" and "="
-    while ($content_type =~ /;\s*([^\s=;"]+)\s*=\s*("(?:[^"\\]|\\.)*"|[^\s;"]*)/g) {
-        return 1 if lc $1 eq 'charset' && $2 ne '' && $2 ne '""';
+    # One parameter after another from the media type on: a quoted value may contain ";" and "=".
+    # It stops at what cannot be read, such as a quote which is not closed.
+    $content_type =~ /\G[^;"]*/gc;
+    while ($content_type =~ /\G;\s*([^\s=;"]*)\s*(?:=\s*(?:"((?:[^"\\]|\\.)*)"|([^;"]*)))?\s*/gc) {
+        return 1 if lc $1 eq 'charset' && ($2 // $3 // '') =~ /\S/;
     }
     return 0;
 }

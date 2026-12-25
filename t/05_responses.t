@@ -29,11 +29,11 @@ for my $status (204, 304) {
     is request(sub { [ $status, [], [] ] })->code, $status, "$status without Content-Type";
 }
 
-for my $type ('text/html; charseT=utf-8', 'text/html;charset="utf-8"', 'text/html; a="x;y"; charset=utf-8') {
+for my $type ('text/html; charseT=utf-8', 'text/html;charset="utf-8"', 'text/html; a="x;y"; charset=utf-8', 'text/html; foo; charset = utf-8') {
     is request(sub { [ 200, [ 'Content-Type' => $type ], [''] ] })->code, 200, "accepts $type";
 }
 
-for my $type ('text/html; x-charset=utf-8', 'text/html; note="; charset=utf-8"', 'text/html; charset=""') {
+for my $type ('text/html; x-charset=utf-8', 'text/html; note="; charset=utf-8"', 'text/html; charset=""', 'text/html; charset="   "', 'text/html; note="; charset=utf-8') {
     is request(sub { [ 200, [ 'Content-Type' => $type ], [''] ] })->code, 500, "rejects $type";
 }
 
