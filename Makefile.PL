@@ -11,7 +11,7 @@ use ExtUtils::MakeMaker 6.64;
 my %WriteMakefileArgs = (
     NAME     => 'Plack::Middleware::SecureHeaders',
     DISTNAME => 'Plack-Middleware-SecureHeaders',
-    VERSION  => 'v0.11.1',
+    VERSION  => 'v0.11.2',
     EXE_FILES => [glob('script/*'), glob('bin/*')],
     CONFIGURE_REQUIRES => {
   "ExtUtils::MakeMaker" => "6.64"
